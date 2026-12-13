@@ -242,8 +242,26 @@
                 car.model_3d_url,
                 (gltf) => {
                     carRoot.remove(...carRoot.children);
+                    const modelBounds = new THREE.Box3().setFromObject(gltf.scene);
+                    const modelSize = modelBounds.getSize(new THREE.Vector3());
+                    const modelCenter = modelBounds.getCenter(new THREE.Vector3());
+                    const largestDimension = Math.max(modelSize.x, modelSize.y, modelSize.z);
+
                     gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-                    carRoot.add(gltf.scene);
+                    if (largestDimension > 0) {
+                        const modelScale = 4.5 / largestDimension;
+                        const fittedModel = new THREE.Group();
+                        fittedModel.scale.setScalar(modelScale);
+                        fittedModel.position.set(
+                            -modelCenter.x * modelScale,
+                            -modelBounds.min.y * modelScale,
+                            -modelCenter.z * modelScale
+                        );
+                        fittedModel.add(gltf.scene);
+                        carRoot.add(fittedModel);
+                    } else {
+                        carRoot.add(gltf.scene);
+                    }
                 },
                 undefined,
                 () => buildPlaceholderCar(carRoot) // load lỗi -> fallback demo
