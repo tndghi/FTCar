@@ -6,6 +6,12 @@ use Symfony\Component\Console\Input\ArgvInput;
 
 define('LARAVEL_START', microtime(true));
 
+if (is_file(__DIR__.'/php/ftcars.ini')) {
+	$phpIniScanDir = __DIR__.'/php';
+	$_ENV['PHP_INI_SCAN_DIR'] = $phpIniScanDir;
+	putenv('PHP_INI_SCAN_DIR='.$phpIniScanDir);
+}
+
 // Register the Composer autoloader...
 require __DIR__.'/vendor/autoload.php';
 
