@@ -11,26 +11,28 @@ class CarSeeder extends Seeder
 {
     public function run(): void
     {
-        $sedan = CarCategory::create([
-            'name' => 'Sedan',
-            'slug' => 'sedan',
-        ]);
+        $sedan = CarCategory::firstOrCreate(
+            ['slug' => 'sedan'],
+            ['name' => 'Sedan'],
+        );
 
-        $car = Car::create([
-            'car_category_id' => $sedan->id,
-            'name' => 'Toyota Vios 2026',
-            'slug' => 'toyota-vios-2026',
-            'brand' => 'Toyota',
-            'model' => 'Vios',
-            'year' => 2026,
-            'price' => 550000000,
-            'description' => 'Sedan hạng B bán chạy, tiết kiệm nhiên liệu.',
-            'thumbnail' => 'cars/vios-2026.jpg',
-            'has_3d_model' => true,
-            'model_3d_path' => 'models/toyota-vios-2026.glb',
-            'status' => 'published',
-            'stock' => 5,
-        ]);
+        $car = Car::firstOrCreate(
+            ['slug' => 'toyota-vios-2026'],
+            [
+                'car_category_id' => $sedan->id,
+                'name' => 'Toyota Vios 2026',
+                'brand' => 'Toyota',
+                'model' => 'Vios',
+                'year' => 2026,
+                'price' => 550000000,
+                'description' => 'Sedan hạng B bán chạy, tiết kiệm nhiên liệu.',
+                'thumbnail' => 'cars/vios-2026.jpg',
+                'has_3d_model' => true,
+                'model_3d_path' => 'models/toyota-vios-2026.glb',
+                'status' => 'published',
+                'stock' => 5,
+            ],
+        );
 
         // object_name PHẢI khớp chính xác với tên object trong file .glb
         $parts = [
@@ -43,7 +45,10 @@ class CarSeeder extends Seeder
         ];
 
         foreach ($parts as $part) {
-            CarPart::create($part + ['car_id' => $car->id]);
+            CarPart::updateOrCreate(
+                ['car_id' => $car->id, 'object_name' => $part['object_name']],
+                ['label' => $part['label']],
+            );
         }
     }
 }
