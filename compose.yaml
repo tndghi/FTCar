@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    image: ftcars:local
+    restart: unless-stopped
+    ports:
+      - "${DOCKER_HTTP_PORT:-8000}:80"
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost}
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /data/database.sqlite
+      FILESYSTEM_DISK: public
+      PHP_INI_SCAN_DIR: /usr/local/etc/php/conf.d
+    command:
+      - sh
+      - -c
+      - >-
+        chown www-data:www-data /data /var/www/html/storage/app/public &&
+        if [ -f /data/database.sqlite ]; then chown www-data:www-data /data/database.sqlite; fi &&
+        php artisan storage:link --force &&
+        exec apache2-foreground
+    volumes:
+      - ftcars_database:/data
+      - ftcars_uploads:/var/www/html/storage/app/public
+
+volumes:
+  ftcars_database:
+  ftcars_uploads:

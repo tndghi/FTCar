@@ -11,6 +11,20 @@
 
 The admin area is available at `/admin/login`. Configure `ADMIN_NAME`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` of at least 12 characters in `.env`. On a fresh database, run `php artisan db:seed` to create the admin account and initial vehicle category; for an existing database, run `php artisan db:seed --class=AdminUserSeeder`. Uploaded vehicle photos and `.glb` models use the public storage disk; run `php artisan storage:link` to serve them. The project-local `php/ftcars.ini` sets the 75 MB file limit, 90 MB request limit, and 384 MB memory limit. Use `composer serve`, `composer dev`, or the VS Code task “FTCars: Serve (75 MB GLB via Artisan)” to run `php artisan serve` with those project-only settings and LAN binding. For another device on the same Wi-Fi, open `http://<server-LAN-IP>:8000`; set `APP_URL` to that same address so photos and GLB files resolve.
 
+## Docker
+
+With Docker Desktop running and a configured `.env` file, set `APP_URL` to `http://localhost:8000` (or your LAN address on port `8000`), then start the app from the repository root:
+
+```powershell
+docker compose up --build -d
+docker compose exec --user www-data app php artisan migrate --seed
+docker compose exec app php artisan storage:link
+```
+
+Open `http://localhost:8000`. SQLite data and uploaded files are stored in named Docker volumes. To stop the app without deleting that data, run `docker compose down`.
+
+The GitHub Actions workflow runs tests and builds frontend assets on pushes and pull requests. A push to `main` publishes `ghcr.io/<owner>/<repository>:latest` and a commit-specific image after both checks pass. The workflow does not deploy to a running server; that requires a hosting target and server-specific configuration.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
