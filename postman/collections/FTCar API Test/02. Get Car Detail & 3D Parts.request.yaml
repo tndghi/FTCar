@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/cars/porche-2016"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Trạng thái 200 OK", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Trả về danh sách parts phục vụ 3D Raycasting", function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData.data).to.have.property("parts");
+          pm.expect(jsonData.data.parts).to.be.an("array");
+      });
+    language: text/javascript
+order: 2000

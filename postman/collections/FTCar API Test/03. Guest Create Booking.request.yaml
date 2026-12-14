@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{base_url}}/bookings"
+method: POST
+headers:
+  Accept: application/json
+body:
+  type: json
+  content: "{\r
+
+    \    \"car_id\": 2,\r
+
+    \    \"scheduled_at\": \"2026-12-20 10:00:00\",\r
+
+    \    \"full_name\": \"Nguyen Van B\",\r
+
+    \    \"phone\": \"0912345678\",\r
+
+    \    \"note\": \"Test dat lich qua Postman\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Tạo lịch hẹn thành công (201 Created)", function () {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("Dữ liệu lưu đúng cấu trúc và trạng thái pending", function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData.booking.full_name).to.eql("Nguyen Van B");
+          pm.expect(jsonData.booking.status).to.eql("pending");
+          pm.expect(jsonData.booking.user_id).to.be.null;
+      });
+    language: text/javascript
+order: 3000
